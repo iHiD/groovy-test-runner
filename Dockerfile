@@ -20,6 +20,9 @@ RUN apk update && \
 # Copy resources
 COPY . .
 
+# Build the agent that sends each print with its line (see docs/programs/stdout_per_line.md)
+RUN sh stdout-per-line/build.sh /opt/test-runner/stdout-per-line.jar
+
 # Copy cached dependencies
 COPY --from=cache /root/.m2 /root/.m2
 
