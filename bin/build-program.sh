@@ -19,7 +19,7 @@ if [ -z "$1" ]; then
 fi
 
 if [ -n "${INTEROP_CALLS:-}" ]; then
-    printf '@launched\tprograms.stdout\n' > "${INTEROP_CALLS}"
+    printf '@launched\tprograms.stdout\tprograms.executed_lines\n' > "${INTEROP_CALLS}"
 fi
 
 cd "$1" || exit 1
@@ -29,5 +29,8 @@ groovy_version=$(sed -n 's:.*<groovy.version>\(.*\)</groovy.version>.*:\1:p' /ro
 groovy_jar="/root/.m2/repository/org/apache/groovy/groovy/${groovy_version}/groovy-${groovy_version}.jar"
 
 # The compiler takes every Groovy file in the folder, so Main.groovy can use the others.
-exec java -cp "${groovy_jar}" \
-    org.codehaus.groovy.tools.FileSystemCompiler -d classes *.groovy
+java -cp "${groovy_jar}" \
+    org.codehaus.groovy.tools.FileSystemCompiler -d classes *.groovy || exit $?
+
+# The classes from Main.groovy are rewritten to report each line they run (see docs/programs/executed_lines.md).
+exec java -XX:TieredStopAtLevel=1 -cp /opt/test-runner/line-trace.jar linetrace.Rewriter Main.groovy classes "${groovy_jar}"
