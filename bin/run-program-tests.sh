@@ -87,7 +87,7 @@ grep -q "Main.groovy: 3: unable to resolve class Strng" "${work_dir}/build-outpu
 echo "does-not-compile: a program that was never built doesn't run"
 run_program "${programs_dir}/does-not-compile" 'ok'
 check "does-not-compile: exit code" "${program_exit_code}" 1
-check "does-not-compile: calls" "$(cat "${work_dir}/received")" "$(printf '@launched\tprograms.stdout')"
+check "does-not-compile: calls" "$(cat "${work_dir}/received")" ""
 
 rm -r "${work_dir}" "${programs_dir}"
 exit ${exit_code}
