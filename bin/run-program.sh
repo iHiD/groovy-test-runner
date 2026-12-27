@@ -25,7 +25,7 @@ fi
 # the pipe until it closes also reads the program's calls.
 if [ -n "${INTEROP_CALLS:-}" ]; then
     exec 9> "${INTEROP_CALLS}"
-    printf '@launched\tprograms.stdout\n' >&9
+    printf '@launched\tprograms.stdout\tprograms.stdout_per_line\n' >&9
 fi
 
 cd "$1" || exit 1
@@ -39,4 +39,4 @@ fi
 groovy_version=$(sed -n 's:.*<groovy.version>\(.*\)</groovy.version>.*:\1:p' /root/pom.xml)
 groovy_jar="/root/.m2/repository/org/apache/groovy/groovy/${groovy_version}/groovy-${groovy_version}.jar"
 
-exec java -cp "classes:${groovy_jar}" Main
+exec java -javaagent:/opt/test-runner/stdout-per-line.jar=Main.groovy -cp "classes:${groovy_jar}" Main
