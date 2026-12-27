@@ -1,0 +1,7 @@
+@launched	programs.stdout	programs.structured_errors
+program_started	0
+move	8
+@error_raised	runtime	4	java.lang.NullPointerException	Cannot invoke method intValue() on null object	file	Main.groovy
+@error_frame_added	4	Main.groovy	stepsLeft
+@error_frame_added	9	Main.groovy	walk
+@error_frame_added	12	Main.groovy	
