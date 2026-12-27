@@ -18,6 +18,10 @@ if [ -z "$1" ]; then
     exit 1
 fi
 
+if [ -n "${INTEROP_CALLS:-}" ]; then
+    printf '@launched\tprograms.stdout\n' > "${INTEROP_CALLS}"
+fi
+
 cd "$1" || exit 1
 
 # The image holds the Groovy jar in Maven's cache, at the version named in pom.xml.
