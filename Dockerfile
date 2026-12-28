@@ -10,6 +10,11 @@ RUN mvn test dependency:go-offline -DexcludeReactor=false
 
 # === Build runtime image ===
 
+# Build the rewriter that makes a program report each line it runs (see line-trace/README.md)
+FROM maven:3.9.16-eclipse-temurin-21-alpine@sha256:c3b70520630a94abc4bb9d87bb3c6a0bb44f936e0ef1035233727411c7b5b854 AS line-trace
+COPY line-trace /line-trace
+RUN sh /line-trace/build.sh /line-trace.jar
+
 FROM maven:3.9.16-eclipse-temurin-21-alpine@sha256:c3b70520630a94abc4bb9d87bb3c6a0bb44f936e0ef1035233727411c7b5b854
 WORKDIR /opt/test-runner
 
@@ -25,6 +30,7 @@ COPY --from=cache /root/.m2 /root/.m2
 
 # Copy Maven pom.xml
 COPY --from=cache /opt/exercise/pom.xml /root/pom.xml
+COPY --from=line-trace /line-trace.jar /opt/test-runner/line-trace.jar
 
 # Run Maven once on the runner's own Groovy project and save every class it loads
 # in a class data sharing archive. bin/run.sh passes the archive to Maven's JVM,

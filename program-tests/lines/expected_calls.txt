@@ -1,0 +1,36 @@
+@launched	programs.stdout	programs.executed_lines
+@line_started	17
+@line_started	4
+@variable_changed	4	count	2
+@variable_changed	4	moved	0
+@line_started	5
+@variable_changed	5	i	0
+@line_started	6
+program_started	0
+move	6
+@line_started	7
+@variable_changed	7	moved	1
+@line_started	5
+@variable_changed	5	i	1
+@line_started	6
+move	6
+@line_started	7
+@variable_changed	7	moved	2
+@line_started	5
+@variable_changed	5	i	2
+@line_started	9
+@variable_changed	17	total	2
+@line_started	18
+@line_started	13
+turn_left	13
+@line_started	14
+@variable_changed	14	facing	"back\\tagain"
+@line_started	15
+@line_started	19
+@line_started	20
+@variable_changed	20	it	0
+@line_started	20
+@variable_changed	20	it	1
+@variable_changed	19	total	4
+@line_started	22
+@variable_changed	22	seen	[1, 2]
