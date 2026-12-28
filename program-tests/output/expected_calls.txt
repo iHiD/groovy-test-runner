@@ -1,10 +1,21 @@
-@launched	programs.stdout	programs.stdout_per_line
+@launched	programs.stdout	programs.executed_lines	programs.stdout_per_line	programs.structured_errors
+@line_started	8
 @stdout_written	8	Starting\n
+@line_started	9
+@line_started	4
 program_started	0
 move	4
+@line_started	5
 @stdout_written	5	moved\n
+@line_started	10
 @stdout_written	10	a\t
 @stdout_written	10	b\\c\n
+@line_started	11
+@line_started	11
+@variable_changed	11	it	0
 @stdout_written	11	r
+@line_started	11
+@variable_changed	11	it	1
 @stdout_written	11	r
+@line_started	12
 @stdout_written	12	3 moves

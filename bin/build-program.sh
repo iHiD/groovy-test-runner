@@ -19,8 +19,10 @@ if [ -z "$1" ]; then
 fi
 
 if [ -n "${INTEROP_CALLS:-}" ]; then
-    printf '@launched\tprograms.stdout\tprograms.executed_lines\tprograms.stdout_per_line\n' > "${INTEROP_CALLS}"
+    printf '@launched\tprograms.stdout\tprograms.executed_lines\tprograms.stdout_per_line\tprograms.structured_errors\n' > "${INTEROP_CALLS}"
 fi
+
+runner_dir=$(cd "$(dirname "$0")/.." && pwd)
 
 cd "$1" || exit 1
 
@@ -29,8 +31,17 @@ groovy_version=$(sed -n 's:.*<groovy.version>\(.*\)</groovy.version>.*:\1:p' /ro
 groovy_jar="/root/.m2/repository/org/apache/groovy/groovy/${groovy_version}/groovy-${groovy_version}.jar"
 
 # The compiler takes every Groovy file in the folder, so Main.groovy can use the others.
+compiler_output=$(mktemp)
 java -cp "${groovy_jar}" \
-    org.codehaus.groovy.tools.FileSystemCompiler -d classes *.groovy || exit $?
+    org.codehaus.groovy.tools.FileSystemCompiler -d classes *.groovy 2> "${compiler_output}"
+exit_code=$?
+cat "${compiler_output}" >&2
+
+if [ "${exit_code}" -ne 0 ] && [ -n "${INTEROP_CALLS:-}" ]; then
+    awk -v mode=compile -f "${runner_dir}/bin/program_errors.awk" "${compiler_output}" > "${INTEROP_CALLS}"
+fi
+rm "${compiler_output}"
+[ "${exit_code}" -eq 0 ] || exit "${exit_code}"
 
 # The classes from Main.groovy are rewritten to report each line they run (see docs/programs/executed_lines.md).
 exec java -XX:TieredStopAtLevel=1 -cp /opt/test-runner/line-trace.jar linetrace.Rewriter Main.groovy classes "${groovy_jar}"
